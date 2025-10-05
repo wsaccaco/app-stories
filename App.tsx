@@ -1,18 +1,15 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
 import Library from "./src/app/Library/Library";
+import useAppFonts from "./src/hooks/useFonts/useFonts";
+import Splash from "./src/app/Splash/Splash";
 
 export default function App() {
+  const fontsLoaded = useAppFonts();
+
+  if (!fontsLoaded) {
+    return <Splash />;
+  }
+
   return (
     <Library />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

@@ -13,6 +13,7 @@ import libraryStyle from "./Library.style";
 
 export default function Library() {
     const colorScheme = useColorScheme();
+    console.log({colorScheme})
     const theme = appThemes[colorScheme || 'light'];
 
     return (

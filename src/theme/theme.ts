@@ -9,6 +9,7 @@ export interface TypographyStyles {
     fontSize: number;
     fontWeight?: 'normal' | 'bold';
     lineHeight?: number;
+    fontFamily?: string;
 }
 
 export interface AppTypography {
@@ -42,10 +43,12 @@ export const appThemes: AppThemes = {
 
 export const appTypography: AppTypography = {
     h1: {
+        fontFamily: 'Poppins-Bold',
         fontSize: 28,
         fontWeight: 'bold',
     },
     body: {
+        fontFamily: 'Poppins-Regular',
         fontSize: 18,
         lineHeight: 28,
     }
