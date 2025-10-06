@@ -7,13 +7,14 @@ import {Story} from "../../data/story-library";
 export interface BookCardProps {
     story: Story;
     theme: ThemeColors
+    onPress?: () => void;
 }
 
 
-const BookCard: FC<BookCardProps> = ({story, theme}) => (
+const BookCard: FC<BookCardProps> = ({story, onPress, theme}) => (
     <TouchableOpacity
         style={bookCardStyles.cardContainer}
-        onPress={() => console.log(`Opening: ${story.title}`)}
+        onPress={onPress}
         activeOpacity={0.7}
     >
         <View style={bookCardStyles.imageWrapper}>
