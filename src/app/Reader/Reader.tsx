@@ -1,7 +1,9 @@
 import {useRoute} from "@react-navigation/native";
 import LayoutView from "../../components/LayoutView/LayoutView";
-import {Text, useColorScheme} from "react-native";
+import {FlatList, useColorScheme} from "react-native";
 import {appThemes} from "../../theme/theme";
+import React from "react";
+import PageBook from "../../components/PageBook/PageBook";
 
 const Reader = () => {
     const colorScheme = useColorScheme();
@@ -12,7 +14,13 @@ const Reader = () => {
 
     return (
         <LayoutView theme={theme}>
-            <Text style={{color: theme.textPrimary}}>{storyId}</Text>
+            <FlatList
+                data={new Array(3).fill(null)}
+                keyExtractor={(item, index) => index.toString()}
+                pagingEnabled
+                showsVerticalScrollIndicator={false}
+                renderItem={() => <PageBook theme={theme} />} />
+
         </LayoutView>
     )
 }

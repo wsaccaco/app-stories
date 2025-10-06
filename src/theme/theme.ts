@@ -53,3 +53,9 @@ export const appTypography: AppTypography = {
         lineHeight: 28,
     }
 };
+
+export const appLayout = {
+    paddingHeader: {
+        paddingTop: 50,
+    }
+}

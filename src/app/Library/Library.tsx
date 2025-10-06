@@ -2,11 +2,11 @@ import React from 'react';
 import {
     Text,
     FlatList,
-    useColorScheme,
+    useColorScheme, View,
 } from 'react-native';
 import BookCard from "../../components/BookCard/BookCard";
 import {Story, StoryList} from "../../data/story-library";
-import {appThemes, appTypography} from "../../theme/theme";
+import {appLayout, appThemes, appTypography} from "../../theme/theme";
 import libraryStyle from "./Library.style";
 import {useNavigation} from "@react-navigation/native";
 import type {StackNavigationType} from "../../../App";
@@ -29,20 +29,22 @@ export default function Library() {
     };
 
     return (
-        <LayoutView theme={theme}>
-            <Text style={[appTypography.h1, screenStyles.headerTitle, {color: theme.textPrimary}]}>
-                My Story Library 📚
-            </Text>
+        <LayoutView theme={theme} fullHeight>
+            <View style={[appLayout.paddingHeader]}>
+                <Text style={[appTypography.h1, screenStyles.headerTitle, {color: theme.textPrimary}]}>
+                    My Story Library 📚
+                </Text>
 
-            <FlatList
-                data={StoryList}
-                renderItem={({item}) => <BookCard story={item} theme={theme} onPress={handlePress(item)}/>}
-                keyExtractor={item => item.id}
-                numColumns={2}
-                contentContainerStyle={libraryStyle.listPadding}
-                showsVerticalScrollIndicator={false}
-                removeClippedSubviews={true}
-            />
+                <FlatList
+                    data={StoryList}
+                    renderItem={({item}) => <BookCard story={item} theme={theme} onPress={handlePress(item)}/>}
+                    keyExtractor={item => item.id}
+                    numColumns={2}
+                    contentContainerStyle={libraryStyle.listPadding}
+                    showsVerticalScrollIndicator={false}
+                    removeClippedSubviews={true}
+                />
+            </View>
         </LayoutView>
     );
 }

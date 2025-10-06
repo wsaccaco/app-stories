@@ -3,7 +3,7 @@ import { StyleSheet} from "react-native";
 const screenStyles = StyleSheet.create({
     screen: {
         flex: 1,
-        paddingTop: 50,
+        paddingHorizontal: 16,
     },
     headerTitle: {
         textAlign: 'center',
