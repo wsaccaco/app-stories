@@ -8,15 +8,16 @@ import PlaybackControls from "../../components/PlaybackControl/PlaybackControl";
 const Reader = () => {
     const route = useRoute();
     const {storyId, storyTitle} = route.params as { storyId: string, storyTitle: string };
+    const data = new Array(3).fill(null);
 
     return (
         <LayoutView>
             <FlatList
-                data={new Array(3).fill(null)}
+                data={data}
                 keyExtractor={(item, index) => index.toString()}
                 pagingEnabled
                 showsVerticalScrollIndicator={false}
-                renderItem={() => <PageBook />} />
+                renderItem={({item, index}) => <PageBook currentPage={index + 1} totalPages={data.length} />} />
         </LayoutView>
     )
 }

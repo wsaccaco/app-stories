@@ -5,10 +5,11 @@ import bookCardStyles from "../BookCard/BookCard.styles";
 import React, {FC, useState} from "react";
 import {useTheme} from "@react-navigation/native";
 import PlaybackControls from "../PlaybackControl/PlaybackControl";
+import Pagination, {PaginationProps} from "../Pagination/Pagination";
 
-interface PageBookProps {}
+interface PageBookProps extends PaginationProps {}
 
-const PageBook: FC<PageBookProps> = () => {
+const PageBook: FC<PageBookProps> = ({ currentPage, totalPages }) => {
     const {colors} = useTheme()
     const [isPlay, setIsPlay] = useState(false)
 
@@ -31,8 +32,9 @@ const PageBook: FC<PageBookProps> = () => {
                 />
             </View>
 
-            <View style={{flexDirection: 'row', justifyContent: 'flex-end', paddingBottom: 20}}>
-                <PlaybackControls isPaused={isPlay} togglePlayback={() => setIsPlay(!isPlay)}  />
+            <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 20}}>
+                <Pagination currentPage={currentPage} totalPages={totalPages} />
+                <PlaybackControls isPlay={isPlay} togglePlayback={() => setIsPlay(!isPlay)}  />
             </View>
         </View>
     )
