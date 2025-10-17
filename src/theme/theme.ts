@@ -27,12 +27,12 @@ export interface AppThemes {
 const lightColors: Theme = {
   dark: false,
   colors: {
-    background: '#FFFFFF',
-    primary: '#1A1A1A',
-    card: '#F2F2F2',
-    text: 'rgb(28, 28, 30)',
-    border: 'rgb(199, 199, 204)',
-    notification: 'rgb(255, 59, 48)',
+    background: '#F8F9FA',
+    primary: '#2C3E50',
+    card: '#FFFFFF',
+    text: '#1C1C1E',
+    border: '#E1E4E8',
+    notification: '#FF3B30',
   },
   fonts: {
     regular: {
@@ -57,12 +57,12 @@ const lightColors: Theme = {
 const darkColors: Theme = {
   dark: true,
   colors: {
-    background: '#121212',
-    primary: '#E0E0E0',
-    card: '#2E2E2E',
-    text: 'rgb(229, 229, 231)',
-    border: 'rgb(39, 39, 41)',
-    notification: 'rgb(255, 69, 58)',
+    background: '#0D1117', // Negro azulado suave (como GitHub Dark)
+    primary: '#E6EDF3', // Blanco azulado para texto principal
+    card: '#161B22', // Gris muy oscuro para cards
+    text: '#C9D1D9', // Gris claro para texto
+    border: '#30363D', // Gris oscuro para bordes
+    notification: '#FF6B6B', // Rojo más suave para dark mode
   },
   fonts: lightColors.fonts,
 };

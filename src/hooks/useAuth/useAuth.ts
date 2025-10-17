@@ -15,7 +15,6 @@ export const useAuthProvider = () => {
     setIsLoading(false);
   };
 
-  // 1. Cargar el estado de autenticación al inicio
   useEffect(() => {
     // Escucha los cambios de estado de Firebase
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -33,7 +32,6 @@ export const useAuthProvider = () => {
     return unsubscribe;
   }, []);
 
-  // 2. Función para iniciar sesión y guardar el token
   const signIn = async (_token: string, newUser: User) => {
     // En una aplicación real, guardarías el token JWT aquí.
     // Firebase ya maneja la sesión con onAuthStateChanged, pero para una API externa, usarías:
