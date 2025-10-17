@@ -18,17 +18,57 @@ import { Ionicons } from '@expo/vector-icons';
 import Button from '../../components/Button/Button';
 import Input from '../../components/Input/Input';
 import styles from './LoginScreen.styles';
+import { useForm } from 'react-hook-form';
+import {
+  useControlledField,
+  useControlledInput,
+} from '../../hooks/useControllerField/useControllerField';
+import { validationRules } from './validation-rules';
+
+interface LoginFormData {
+  email: string;
+  password: string;
+}
+
+const getAuthErrorMessage = (errorCode: string): string => {
+  const errorMessages: Record<string, string> = {
+    'auth/user-not-found': 'Usuario no encontrado',
+    'auth/wrong-password': 'Contraseña incorrecta',
+    'auth/invalid-email': 'Email inválido',
+    'auth/user-disabled': 'Esta cuenta ha sido deshabilitada',
+    'auth/email-already-in-use': 'Este email ya está registrado',
+    'auth/weak-password': 'La contraseña es muy débil',
+    'auth/invalid-credential': 'Credenciales inválidas',
+  };
+  return errorMessages[errorCode] || 'Ha ocurrido un error';
+};
 
 export default function LoginScreen() {
   const { colors } = useTheme();
   const { setGuestMode } = useAuth();
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const onLogin = async () => {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+    watch,
+  } = useForm<LoginFormData>({
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+    mode: 'all',
+  });
+  const emailField = useControlledInput({ control, name: 'email', rules: validationRules.email });
+  const passwordField = useControlledInput({
+    control,
+    name: 'password',
+    rules: validationRules.password,
+  });
+
+  const onLogin = handleSubmit(async ({ email, password }) => {
     Keyboard.dismiss();
     if (!email || !password) {
       Alert.alert('Error', 'Por favor ingresa email y contraseña');
@@ -40,26 +80,16 @@ export default function LoginScreen() {
       await signInWithEmailAndPassword(auth, email, password);
     } catch (error: any) {
       console.error('Error al iniciar sesión:', error);
-      let errorMessage = 'No se pudo iniciar sesión';
-
-      if (error.code === 'auth/user-not-found') {
-        errorMessage = 'Usuario no encontrado';
-      } else if (error.code === 'auth/wrong-password') {
-        errorMessage = 'Contraseña incorrecta';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email inválido';
-      } else if (error.code === 'auth/user-disabled') {
-        errorMessage = 'Esta cuenta ha sido deshabilitada';
-      }
-
+      const errorMessage = getAuthErrorMessage(error.code);
       Alert.alert('Error', errorMessage);
     } finally {
       setIsLoading(false);
     }
-  };
+  });
 
-  const onRegister = async () => {
+  const onRegister = handleSubmit(async ({ email, password }) => {
     Keyboard.dismiss();
+    console.log('onRegister', { email, password });
     if (!email || !password) {
       Alert.alert('Error', 'Por favor ingresa email y contraseña');
       return;
@@ -76,21 +106,12 @@ export default function LoginScreen() {
       Alert.alert('¡Bienvenido!', 'Cuenta creada exitosamente');
     } catch (error: any) {
       console.error('Error al registrarse:', error);
-
-      let errorMessage = 'No se pudo crear la cuenta';
-      if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Este email ya está registrado';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Email inválido';
-      } else if (error.code === 'auth/weak-password') {
-        errorMessage = 'La contraseña es muy débil';
-      }
-
+      const errorMessage = getAuthErrorMessage(error.code);
       Alert.alert('Error', errorMessage);
     } finally {
       setIsLoading(false);
     }
-  };
+  });
 
   const onGoogleLogin = async () => {
     setIsLoading(true);
@@ -170,19 +191,16 @@ export default function LoginScreen() {
               <Input
                 icon="mail-outline"
                 placeholder="Email"
-                value={email}
-                onChangeText={setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 editable={!isLoading}
                 returnKeyType="next"
+                {...emailField}
               />
 
               <Input
                 icon="lock-closed-outline"
                 placeholder="Contraseña"
-                value={password}
-                onChangeText={setPassword}
                 secureTextEntry={showPassword}
                 autoCapitalize="none"
                 editable={!isLoading}
@@ -191,6 +209,7 @@ export default function LoginScreen() {
                 isPassword={showPassword}
                 showPasswordToggle
                 onTogglePassword={() => setShowPassword(!showPassword)}
+                {...passwordField}
               />
 
               <Button
@@ -198,7 +217,7 @@ export default function LoginScreen() {
                 onPress={onLogin}
                 variant="primary"
                 isLoading={isLoading}
-                disabled
+                disabled={!isValid}
                 style={{ marginTop: 8 }}
               />
 
@@ -206,19 +225,17 @@ export default function LoginScreen() {
                 title="Crear Cuenta"
                 onPress={onRegister}
                 variant="outline"
-                disabled={isLoading}
+                disabled={isLoading || !isValid}
                 style={{ marginTop: 12 }}
               />
             </View>
 
-            {/* ========== DIVIDER ========== */}
             <View style={styles.divider}>
               <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
               <Text style={[styles.dividerText, { color: colors.text }]}>o continúa con</Text>
               <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
             </View>
 
-            {/* ========== BOTONES SOCIAL LOGIN ========== */}
             <View style={styles.socialButtons}>
               <TouchableOpacity
                 style={[styles.socialButton, { backgroundColor: '#fff', borderColor: '#ddd' }]}
