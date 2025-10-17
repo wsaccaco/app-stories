@@ -1,9 +1,7 @@
 import {
   Text,
   View,
-  StyleSheet,
   TouchableOpacity,
-  TextInput,
   Alert,
   Platform,
   KeyboardAvoidingView,
@@ -18,6 +16,8 @@ import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'fire
 import { auth } from '../../config/firebase';
 import { Ionicons } from '@expo/vector-icons';
 import Button from '../../components/Button/Button';
+import Input from '../../components/Input/Input';
+import styles from './LoginScreen.styles';
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -28,8 +28,7 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // ============ LOGIN CON EMAIL/PASSWORD ============
-  const handleLogin = async () => {
+  const onLogin = async () => {
     Keyboard.dismiss();
     if (!email || !password) {
       Alert.alert('Error', 'Por favor ingresa email y contraseña');
@@ -59,7 +58,7 @@ export default function LoginScreen() {
     }
   };
 
-  const handleRegister = async () => {
+  const onRegister = async () => {
     Keyboard.dismiss();
     if (!email || !password) {
       Alert.alert('Error', 'Por favor ingresa email y contraseña');
@@ -93,8 +92,7 @@ export default function LoginScreen() {
     }
   };
 
-  // ============ LOGIN CON GOOGLE ============
-  const handleGoogleLogin = async () => {
+  const onGoogleLogin = async () => {
     setIsLoading(true);
     try {
       Alert.alert(
@@ -112,8 +110,7 @@ export default function LoginScreen() {
     }
   };
 
-  // ============ LOGIN CON APPLE ============
-  const handleAppleLogin = async () => {
+  const onAppleLogin = async () => {
     setIsLoading(true);
     try {
       if (Platform.OS === 'ios') {
@@ -134,8 +131,7 @@ export default function LoginScreen() {
     }
   };
 
-  // ============ LOGIN CON FACEBOOK ============
-  const handleFacebookLogin = async () => {
+  const onFacebookLogin = async () => {
     setIsLoading(true);
     try {
       Alert.alert(
@@ -170,70 +166,36 @@ export default function LoginScreen() {
               Inicia sesión para acceder a tu librería
             </Text>
 
-            {/* ========== FORMULARIO EMAIL/PASSWORD ========== */}
             <View style={styles.form}>
-              <View
-                style={[
-                  styles.inputContainer,
-                  { borderColor: colors.border, backgroundColor: colors.background + '90' },
-                ]}
-              >
-                <Ionicons
-                  name="mail-outline"
-                  size={20}
-                  color={colors.text}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.input, { color: colors.text }]}
-                  placeholder="Email"
-                  placeholderTextColor={colors.text + '90'}
-                  value={email}
-                  onChangeText={setEmail}
-                  autoCapitalize="none"
-                  keyboardType="email-address"
-                  editable={!isLoading}
-                  returnKeyType="next"
-                />
-              </View>
+              <Input
+                icon="mail-outline"
+                placeholder="Email"
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                editable={!isLoading}
+                returnKeyType="next"
+              />
 
-              <View
-                style={[
-                  styles.inputContainer,
-                  { borderColor: colors.border, backgroundColor: colors.background + '90' },
-                ]}
-              >
-                <Ionicons
-                  name="lock-closed-outline"
-                  size={20}
-                  color={colors.text}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.input, { color: colors.text }]}
-                  placeholder="Contraseña"
-                  placeholderTextColor={colors.text + '90'}
-                  value={password}
-                  onChangeText={setPassword}
-                  secureTextEntry={!showPassword}
-                  autoCapitalize="none"
-                  editable={!isLoading}
-                  returnKeyType="done"
-                  onSubmitEditing={handleLogin}
-                />
-                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                  <Ionicons
-                    name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                    size={20}
-                    color={colors.text}
-                    style={styles.inputIcon}
-                  />
-                </TouchableOpacity>
-              </View>
+              <Input
+                icon="lock-closed-outline"
+                placeholder="Contraseña"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry={showPassword}
+                autoCapitalize="none"
+                editable={!isLoading}
+                returnKeyType="done"
+                onSubmitEditing={onLogin}
+                isPassword={showPassword}
+                showPasswordToggle
+                onTogglePassword={() => setShowPassword(!showPassword)}
+              />
 
               <Button
                 title="Iniciar Sesión"
-                onPress={handleLogin}
+                onPress={onLogin}
                 variant="primary"
                 isLoading={isLoading}
                 disabled
@@ -242,7 +204,7 @@ export default function LoginScreen() {
 
               <Button
                 title="Crear Cuenta"
-                onPress={handleRegister}
+                onPress={onRegister}
                 variant="outline"
                 disabled={isLoading}
                 style={{ marginTop: 12 }}
@@ -260,7 +222,7 @@ export default function LoginScreen() {
             <View style={styles.socialButtons}>
               <TouchableOpacity
                 style={[styles.socialButton, { backgroundColor: '#fff', borderColor: '#ddd' }]}
-                onPress={handleGoogleLogin}
+                onPress={onGoogleLogin}
                 disabled={isLoading}
               >
                 <Ionicons name="logo-google" size={24} color="#DB4437" />
@@ -269,7 +231,7 @@ export default function LoginScreen() {
               {Platform.OS === 'ios' && (
                 <TouchableOpacity
                   style={[styles.socialButton, { backgroundColor: '#000' }]}
-                  onPress={handleAppleLogin}
+                  onPress={onAppleLogin}
                   disabled={isLoading}
                 >
                   <Ionicons name="logo-apple" size={24} color="#fff" />
@@ -278,14 +240,12 @@ export default function LoginScreen() {
 
               <TouchableOpacity
                 style={[styles.socialButton, { backgroundColor: '#1877F2' }]}
-                onPress={handleFacebookLogin}
+                onPress={onFacebookLogin}
                 disabled={isLoading}
               >
                 <Ionicons name="logo-facebook" size={24} color="#fff" />
               </TouchableOpacity>
             </View>
-
-            {/* ========== MODO INVITADO ========== */}
 
             <Button
               title="Continuar sin cuenta"
@@ -301,83 +261,3 @@ export default function LoginScreen() {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    minHeight: 600,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 16,
-    marginBottom: 32,
-    opacity: 0.7,
-    textAlign: 'center',
-  },
-  form: {
-    width: '100%',
-    maxWidth: 400,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    height: 50,
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    marginBottom: 16,
-    backgroundColor: '#f9f9f9',
-  },
-  inputIcon: {
-    marginRight: 8,
-  },
-  input: {
-    flex: 1,
-    fontSize: 16,
-    height: '100%',
-  },
-  divider: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: '100%',
-    maxWidth: 400,
-    marginVertical: 24,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-  },
-  dividerText: {
-    marginHorizontal: 16,
-    fontSize: 14,
-    opacity: 0.6,
-  },
-  socialButtons: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 16,
-    marginBottom: 24,
-  },
-  socialButton: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-});
