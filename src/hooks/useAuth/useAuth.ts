@@ -8,6 +8,12 @@ const USER_TOKEN_KEY = 'user_auth_token';
 export const useAuthProvider = () => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGuest, setIsGuest] = useState(false);
+
+  const setGuestMode = async () => {
+    setIsGuest(true);
+    setIsLoading(false);
+  };
 
   // 1. Cargar el estado de autenticación al inicio
   useEffect(() => {
@@ -17,6 +23,7 @@ export const useAuthProvider = () => {
         setUser(firebaseUser);
       } else {
         setUser(null);
+        setIsGuest(false);
         // Opcional: Limpia el token de SecureStore al cerrar sesión
         await SecureStore.deleteItemAsync(USER_TOKEN_KEY);
       }
@@ -41,5 +48,5 @@ export const useAuthProvider = () => {
     await SecureStore.deleteItemAsync(USER_TOKEN_KEY);
   };
 
-  return { user, isLoading, signIn, signOut };
+  return { user, isLoading, isGuest, signIn, signOut, setGuestMode };
 };

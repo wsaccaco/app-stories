@@ -5,9 +5,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColorScheme } from 'react-native';
 import { useState } from 'react';
 import { appThemes } from './src/theme/theme';
-import { useAuthProvider } from './src/hooks/useAuth/useAuth';
 import RootNavigation from './src/navigation/RootNavigation';
-import { AuthContext } from './src/providers/AuthProvider';
+import { AuthProvider } from './src/providers/AuthProvider';
 
 export type RootStackParamList = {
   Library: undefined;
@@ -23,17 +22,16 @@ export default function App() {
   const colorScheme = useColorScheme();
   const [isDarkMode, setIsDarkMode] = useState(colorScheme === 'dark');
   const fontsLoaded = useAppFonts();
-  const authValue = useAuthProvider();
 
   if (!fontsLoaded) {
     return <Splash />;
   }
 
   return (
-    <AuthContext.Provider value={authValue}>
+    <AuthProvider>
       <NavigationContainer theme={isDarkMode ? appThemes['dark'] : appThemes['light']}>
         <RootNavigation />
       </NavigationContainer>
-    </AuthContext.Provider>
+    </AuthProvider>
   );
 }
