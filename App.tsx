@@ -1,15 +1,13 @@
-import Library from './src/app/Library/Library';
 import useAppFonts from './src/hooks/useFonts/useFonts';
 import Splash from './src/app/Splash/Splash';
 import { NavigationContainer } from '@react-navigation/native';
-import {
-  createNativeStackNavigator,
-  NativeStackNavigationProp,
-} from '@react-navigation/native-stack';
-import Reader from './src/app/Reader/Reader';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useColorScheme } from 'react-native';
 import { useState } from 'react';
 import { appThemes } from './src/theme/theme';
+import { useAuthProvider } from './src/hooks/useAuth/useAuth';
+import RootNavigation from './src/navigation/RootNavigation';
+import { AuthContext } from './src/providers/AuthProvider';
 
 export type RootStackParamList = {
   Library: undefined;
@@ -21,29 +19,21 @@ export type RootStackParamList = {
 
 export type StackNavigationType = NativeStackNavigationProp<RootStackParamList>;
 
-const Stack = createNativeStackNavigator();
-
 export default function App() {
   const colorScheme = useColorScheme();
   const [isDarkMode, setIsDarkMode] = useState(colorScheme === 'dark');
   const fontsLoaded = useAppFonts();
+  const authValue = useAuthProvider();
 
   if (!fontsLoaded) {
     return <Splash />;
   }
 
   return (
-    <NavigationContainer theme={isDarkMode ? appThemes['dark'] : appThemes['light']}>
-      <Stack.Navigator
-        initialRouteName="Library"
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Stack.Screen name="Library" component={Library} />
-
-        <Stack.Screen name="Reader" component={Reader} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <AuthContext.Provider value={authValue}>
+      <NavigationContainer theme={isDarkMode ? appThemes['dark'] : appThemes['light']}>
+        <RootNavigation />
+      </NavigationContainer>
+    </AuthContext.Provider>
   );
 }
