@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity, Text, TextInputProps } from 'react-native';
+import {
+  View,
+  TextInput,
+  TouchableOpacity,
+  Text,
+  TextInputProps,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { useTheme } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import inputStyle from './Input.styles';
@@ -10,6 +18,7 @@ interface InputProps extends TextInputProps {
   showPasswordToggle?: boolean;
   onTogglePassword?: () => void;
   error?: string;
+  style?: StyleProp<ViewStyle>;
 }
 
 export default function Input({
@@ -18,12 +27,13 @@ export default function Input({
   showPasswordToggle = false,
   onTogglePassword,
   error,
+  style,
   ...textInputProps
 }: InputProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={inputStyle.wrapper}>
+    <View style={style}>
       <View
         style={[
           inputStyle.container,

@@ -1,9 +1,6 @@
 import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
-  wrapper: {
-    marginBottom: 16,
-  },
   container: {
     flexDirection: 'row',
     alignItems: 'center',

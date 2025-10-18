@@ -9,7 +9,7 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from 'react-native';
-import { useTheme } from '@react-navigation/native';
+import { useNavigation, useTheme } from '@react-navigation/native';
 import { useAuth } from '../../providers/AuthProvider';
 import { useState } from 'react';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
@@ -24,6 +24,7 @@ import {
   useControlledInput,
 } from '../../hooks/useControllerField/useControllerField';
 import { validationRules } from './validation-rules';
+import { StackNavigationType } from '../../../App';
 
 interface LoginFormData {
   email: string;
@@ -48,6 +49,7 @@ export default function LoginScreen() {
   const { setGuestMode } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const navigation = useNavigation<StackNavigationType>();
 
   const {
     control,
@@ -169,6 +171,10 @@ export default function LoginScreen() {
     }
   };
 
+  const onForgotPassword = async () => {
+    navigation.navigate('ForgotPassword');
+  };
+
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: colors.background }]}
@@ -188,28 +194,36 @@ export default function LoginScreen() {
             </Text>
 
             <View style={styles.form}>
-              <Input
-                icon="mail-outline"
-                placeholder="Email"
-                autoCapitalize="none"
-                keyboardType="email-address"
-                editable={!isLoading}
-                returnKeyType="next"
-                {...emailField}
-              />
+              <View style={{ gap: 16 }}>
+                <Input
+                  icon="mail-outline"
+                  placeholder="Email"
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  editable={!isLoading}
+                  returnKeyType="next"
+                  {...emailField}
+                />
 
-              <Input
-                icon="lock-closed-outline"
-                placeholder="Contraseña"
-                secureTextEntry={showPassword}
-                autoCapitalize="none"
-                editable={!isLoading}
-                returnKeyType="done"
-                onSubmitEditing={onLogin}
-                isPassword={showPassword}
-                showPasswordToggle
-                onTogglePassword={() => setShowPassword(!showPassword)}
-                {...passwordField}
+                <Input
+                  icon="lock-closed-outline"
+                  placeholder="Contraseña"
+                  secureTextEntry={showPassword}
+                  autoCapitalize="none"
+                  editable={!isLoading}
+                  returnKeyType="done"
+                  onSubmitEditing={onLogin}
+                  isPassword={showPassword}
+                  showPasswordToggle
+                  onTogglePassword={() => setShowPassword(!showPassword)}
+                  {...passwordField}
+                />
+              </View>
+
+              <Button
+                title="¿Olvidaste tu contraseña?"
+                onPress={onForgotPassword}
+                variant="ghost"
               />
 
               <Button
@@ -266,7 +280,7 @@ export default function LoginScreen() {
 
             <Button
               title="Continuar sin cuenta"
-              icon={<Ionicons name="person-outline" size={16} color={colors.text} />}
+              icon="person-outline"
               onPress={setGuestMode}
               variant="ghost"
               fullWidth={false}

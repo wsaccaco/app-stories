@@ -14,6 +14,7 @@ export type RootStackParamList = {
     storyId: string;
     storyTitle: string;
   };
+  ForgotPassword: undefined;
 };
 
 export type StackNavigationType = NativeStackNavigationProp<RootStackParamList>;

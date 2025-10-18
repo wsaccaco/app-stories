@@ -9,6 +9,8 @@ import {
 } from 'react-native';
 import { useTheme } from '@react-navigation/native';
 import buttonStyles from './Button.styles';
+import { Ionicons } from '@expo/vector-icons';
+import inputStyle from '../Input/Input.styles';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 
@@ -21,7 +23,7 @@ interface ButtonProps {
   fullWidth?: boolean;
   style?: ViewStyle;
   textStyle?: TextStyle;
-  icon?: React.ReactNode;
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 export default function Button({
@@ -131,7 +133,7 @@ export default function Button({
         <View
           style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }}
         >
-          {icon}
+          {icon && <Ionicons name={icon} size={20} color={colors.text} style={inputStyle.icon} />}
           <Text style={[buttonStyles.text, getTextStyle(), textStyle]}>{title}</Text>
         </View>
       )}
