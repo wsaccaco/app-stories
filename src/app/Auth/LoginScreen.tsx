@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useNavigation, useTheme } from '@react-navigation/native';
 import { useAuth } from '../../providers/AuthProvider';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../config/firebase';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,10 +19,7 @@ import Button from '../../components/Button/Button';
 import Input from '../../components/Input/Input';
 import styles from './LoginScreen.styles';
 import { useForm } from 'react-hook-form';
-import {
-  useControlledField,
-  useControlledInput,
-} from '../../hooks/useControllerField/useControllerField';
+import { useControlledInput } from '../../hooks/useControllerField/useControllerField';
 import { validationRules } from './validation-rules';
 import { StackNavigationType } from '../../../App';
 
@@ -116,21 +113,38 @@ export default function LoginScreen() {
   });
 
   const onGoogleLogin = async () => {
-    setIsLoading(true);
-    try {
-      Alert.alert(
-        'Google Login',
-        'Para implementar login con Google necesitas:\n\n' +
-          '1. Instalar: @react-native-google-signin/google-signin\n' +
-          '2. Configurar OAuth en Firebase Console\n' +
-          '3. Obtener Web Client ID\n\n' +
-          '¿Quieres que te muestre cómo?',
-      );
-    } catch (error) {
-      Alert.alert('Error', 'No se pudo iniciar sesión con Google');
-    } finally {
-      setIsLoading(false);
-    }
+    // Keyboard.dismiss();
+    // setIsLoading(true);
+    //
+    // try {
+    //   // 1. Obtener el idToken de Google Sign-In
+    //   // La promesa devuelve el objeto de usuario de Google con el idToken
+    //   const { data } = await GoogleSignin.signIn();
+    //
+    //   if (!data?.idToken) {
+    //     throw new Error('Google Sign-In falló: No se recibió idToken.');
+    //   }
+    //
+    //   // 2. Crear credencial de Firebase con el ID Token
+    //   const googleCredential = GoogleAuthProvider.credential(data.idToken);
+    //
+    //   // 3. Iniciar sesión en Firebase usando la credencial
+    //   await signInWithCredential(auth, googleCredential);
+    //
+    //   // Éxito
+    //   Alert.alert('¡Bienvenido!', 'Inicio de sesión con Google exitoso.');
+    // } catch (error: any) {
+    //   console.error('Error al iniciar sesión con Google:', error);
+    //   let errorMessage = 'No se pudo iniciar sesión con Google.';
+    //
+    //   if (error.code === 'DEVELOPER_ERROR' || error.message.includes('developer error')) {
+    //     errorMessage = 'Error de configuración. Revisa tus IDs de cliente y el SHA-1.';
+    //   }
+    //
+    //   Alert.alert('Error', errorMessage);
+    // } finally {
+    //   setIsLoading(false);
+    // }
   };
 
   const onAppleLogin = async () => {
