@@ -1,8 +1,8 @@
 import { db } from '../config/firebase';
 import { collection, getDocs } from 'firebase/firestore';
-import { Story } from '../components/BookCard/story';
+import { Cover } from '../components/BookCard/cover';
 
-export async function fetchListStoriesServices(): Promise<Story[]> {
+export async function fetchListStoriesServices(): Promise<Cover[]> {
   try {
     const storiesCol = collection(db, 'stories');
 
@@ -13,7 +13,7 @@ export async function fetchListStoriesServices(): Promise<Story[]> {
         ({
           id: doc.id,
           ...doc.data(),
-        }) as Story,
+        }) as Cover,
     );
   } catch (error) {
     // ... manejo de errores

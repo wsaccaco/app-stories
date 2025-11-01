@@ -1,8 +1,11 @@
 import { useRoute } from '@react-navigation/native';
 import LayoutView from '../../components/LayoutView/LayoutView';
 import { Dimensions, FlatList, View } from 'react-native';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PageBook from '../../components/PageBook/PageBook';
+import { useCollection } from '../../hooks/useCollection/useCollection';
+import { Story } from '../../components/PageBook/story';
+import { fetchStoryService } from '../../services/story-service';
 
 const { height: screenHeight } = Dimensions.get('window');
 
@@ -11,6 +14,8 @@ const Reader = () => {
   const [currentParagraphIndex, setCurrentParagraphIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const { storyId, storyTitle } = route.params as { storyId: string; storyTitle: string };
+
+  const story = useCollection<Story | null>(fetchStoryService, storyId);
   const data = new Array(40).fill(null);
   const totalPages = data.length;
 
@@ -48,7 +53,7 @@ const Reader = () => {
     <LayoutView>
       <FlatList
         ref={flatListRef}
-        data={data}
+        data={story.data?.pages}
         keyExtractor={(item, index) => index.toString()}
         pagingEnabled
         showsVerticalScrollIndicator={false}
@@ -56,7 +61,9 @@ const Reader = () => {
         renderItem={({ item, index }) => (
           <PageBook
             currentPage={index + 1}
-            totalPages={data.length}
+            page={item}
+            title={storyTitle}
+            totalPages={story.data?.pages.length || 0}
             onGoToNextPage={goToNextPage}
             onGoToPrevPage={goToPrevPage}
           />

@@ -6,14 +6,20 @@ import React, { FC, useState } from 'react';
 import { useTheme } from '@react-navigation/native';
 import PlaybackControls from '../PlaybackControl/PlaybackControl';
 import Pagination, { PaginationProps } from '../Pagination/Pagination';
+import { Page } from './story';
 
-interface PageBookProps extends PaginationProps {}
+interface PageBookProps extends PaginationProps {
+  page: Page;
+  title?: string;
+}
 
 const PageBook: FC<PageBookProps> = ({
   currentPage,
   totalPages,
   onGoToPrevPage,
   onGoToNextPage,
+  page,
+  title,
 }) => {
   const { colors } = useTheme();
   const [isPlay, setIsPlay] = useState(false);
@@ -24,20 +30,20 @@ const PageBook: FC<PageBookProps> = ({
     <View style={{ height }}>
       <View style={{ flex: 1, marginTop: 50 }}>
         <View>
-          <Text style={[appTypography.h1, screenStyles.headerTitle, { color: colors.primary }]}>
-            El Dragón Amigable
-          </Text>
+          {currentPage === 1 && (
+            <Text style={[appTypography.h1, screenStyles.headerTitle, { color: colors.primary }]}>
+              {title}
+            </Text>
+          )}
 
           <Text style={[appTypography.body, { color: colors.primary }, { paddingBottom: 24 }]}>
-            Había una vez un pequeño dragón llamado Chispa que vivía en un bosque de pinos gigantes.
-            Que podra hacer cuando esto se transforme en lo que el mas teme Pero de que cosas debe
-            ser para todomar todo lo que debe de hacer
+            {page?.text}
           </Text>
         </View>
 
         <View style={[{ flex: 1, backgroundColor: 'blue', overflow: 'hidden', borderRadius: 8 }]}>
           <Image
-            source={require('../../../assets/images/dragon_1.jpg')}
+            source={{ uri: page?.imageUrl }}
             style={[bookCardStyles.coverImage, { height: '100%', width: '100%' }]}
           />
         </View>

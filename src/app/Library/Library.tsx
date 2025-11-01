@@ -9,16 +9,16 @@ import screenStyles from '../../theme/screen-layout';
 import LayoutView from '../../components/LayoutView/LayoutView';
 import { fetchListStoriesServices } from '../../services/list-stories-service';
 import { useCollection } from '../../hooks/useCollection/useCollection';
-import { Story } from '../../components/BookCard/story';
+import { Cover } from '../../components/BookCard/cover';
 
 export default function Library() {
-  const fetchListStories = useCollection<Story[]>(fetchListStoriesServices);
+  const fetchListStories = useCollection<Cover[]>(fetchListStoriesServices);
 
   const { colors } = useTheme();
 
   const navigation = useNavigation<StackNavigationType>();
 
-  const handlePress = (story: Story) => {
+  const handlePress = (story: Cover) => {
     return () => {
       navigation.navigate('Reader', {
         storyId: story.id,

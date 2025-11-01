@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-type ServiceFunction<T> = () => Promise<T>;
+type ServiceFunction<T, A = any> = (args: A) => Promise<T>;
 
 interface FetchState<T> {
   data?: T;
@@ -10,8 +10,12 @@ interface FetchState<T> {
 /**
  * Hook personalizado para cargar datos de una colección de Firestore.
  * @param serviceFunction La función del servicio que realiza la llamada a Firestore (ej. fetchStoryLibrary).
+ * @param args
  */
-export function useCollection<T>(serviceFunction: ServiceFunction<T>): FetchState<T> {
+export function useCollection<T, A = any>(
+  serviceFunction: ServiceFunction<T>,
+  args?: A,
+): FetchState<T> {
   const [state, setState] = useState<FetchState<T>>({
     isLoading: true,
   });
@@ -19,7 +23,7 @@ export function useCollection<T>(serviceFunction: ServiceFunction<T>): FetchStat
   const fetchData = useCallback(async () => {
     setState((prev) => ({ ...prev, isLoading: true, error: undefined }));
     try {
-      const result = await serviceFunction();
+      const result = await serviceFunction(args);
 
       setState((prev) => ({ ...prev, data: result, isLoading: false }));
     } catch (err: any) {

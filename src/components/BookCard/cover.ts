@@ -1,4 +1,4 @@
-export interface Story {
+export interface Cover {
   id: string;
   author: string;
   coverUrl: string;

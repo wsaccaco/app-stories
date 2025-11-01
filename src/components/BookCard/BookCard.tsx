@@ -2,10 +2,10 @@ import { Image, Text, TouchableOpacity, View } from 'react-native';
 import React, { FC } from 'react';
 import bookCardStyles from './BookCard.styles';
 import { useTheme } from '@react-navigation/native';
-import { Story } from './story';
+import { Cover } from './cover';
 
 export interface BookCardProps {
-  story: Story;
+  story: Cover;
   onPress?: () => void;
 }
 
