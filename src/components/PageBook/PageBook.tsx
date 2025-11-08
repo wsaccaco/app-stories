@@ -1,5 +1,5 @@
-import { Dimensions, Image, Text, View } from 'react-native';
-import { appLayout, appTypography } from '../../theme/theme';
+import { Dimensions, Text, View } from 'react-native';
+import { appTypography } from '../../theme/theme';
 import screenStyles from '../../theme/screen-layout';
 import bookCardStyles from '../BookCard/BookCard.styles';
 import React, { FC, useState } from 'react';
@@ -7,6 +7,7 @@ import { useTheme } from '@react-navigation/native';
 import PlaybackControls from '../PlaybackControl/PlaybackControl';
 import Pagination, { PaginationProps } from '../Pagination/Pagination';
 import { Page } from './story';
+import { Image } from 'expo-image';
 
 interface PageBookProps extends PaginationProps {
   page: Page;
@@ -41,10 +42,11 @@ const PageBook: FC<PageBookProps> = ({
           </Text>
         </View>
 
-        <View style={[{ flex: 1, backgroundColor: 'blue', overflow: 'hidden', borderRadius: 8 }]}>
+        <View style={[{ flex: 1, backgroundColor: '#CCC', overflow: 'hidden', borderRadius: 8 }]}>
           <Image
             source={{ uri: page?.imageUrl }}
             style={[bookCardStyles.coverImage, { height: '100%', width: '100%' }]}
+            transition={500}
           />
         </View>
       </View>
