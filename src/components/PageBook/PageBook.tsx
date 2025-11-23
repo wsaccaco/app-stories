@@ -2,7 +2,7 @@ import { Dimensions, Text, View } from 'react-native';
 import { appTypography } from '../../theme/theme';
 import screenStyles from '../../theme/screen-layout';
 import bookCardStyles from '../BookCard/BookCard.styles';
-import React, { FC, useState } from 'react';
+import React, { FC, useEffect } from 'react';
 import { useTheme } from '@react-navigation/native';
 import PlaybackControls from '../PlaybackControl/PlaybackControl';
 import Pagination, { PaginationProps } from '../Pagination/Pagination';
@@ -12,6 +12,8 @@ import { Image } from 'expo-image';
 interface PageBookProps extends PaginationProps {
   page: Page;
   title?: string;
+  isPaused?: boolean;
+  onTogglePlayback?: () => void;
 }
 
 const PageBook: FC<PageBookProps> = ({
@@ -21,9 +23,10 @@ const PageBook: FC<PageBookProps> = ({
   onGoToNextPage,
   page,
   title,
+  isPaused = true,
+  onTogglePlayback,
 }) => {
   const { colors } = useTheme();
-  const [isPlay, setIsPlay] = useState(false);
 
   const { height } = Dimensions.get('window');
 
@@ -65,7 +68,7 @@ const PageBook: FC<PageBookProps> = ({
           onGoToPrevPage={onGoToPrevPage}
           onGoToNextPage={onGoToNextPage}
         />
-        <PlaybackControls isPlay={isPlay} togglePlayback={() => setIsPlay(!isPlay)} />
+        <PlaybackControls isPaused={isPaused} onTogglePlayback={onTogglePlayback} />
       </View>
     </View>
   );

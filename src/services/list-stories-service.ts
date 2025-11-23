@@ -16,7 +16,7 @@ export async function fetchListStoriesServices(): Promise<Cover[]> {
         }) as Cover,
     );
   } catch (error) {
-    // ... manejo de errores
+    console.error(error);
     return [];
   }
 }
