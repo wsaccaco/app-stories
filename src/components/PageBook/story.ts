@@ -5,4 +5,5 @@ export interface Story {
 export interface Page {
   imageUrl: string;
   text: string;
+  audioUrl?: string;
 }

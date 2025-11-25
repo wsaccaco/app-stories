@@ -2,18 +2,17 @@ import { Dimensions, Text, View } from 'react-native';
 import { appTypography } from '../../theme/theme';
 import screenStyles from '../../theme/screen-layout';
 import bookCardStyles from '../BookCard/BookCard.styles';
-import React, { FC, useEffect } from 'react';
+import React, { FC } from 'react';
 import { useTheme } from '@react-navigation/native';
 import PlaybackControls from '../PlaybackControl/PlaybackControl';
 import Pagination, { PaginationProps } from '../Pagination/Pagination';
 import { Page } from './story';
 import { Image } from 'expo-image';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer/useAudioPlayer';
 
 interface PageBookProps extends PaginationProps {
   page: Page;
   title?: string;
-  isPaused?: boolean;
-  onTogglePlayback?: () => void;
 }
 
 const PageBook: FC<PageBookProps> = ({
@@ -23,12 +22,13 @@ const PageBook: FC<PageBookProps> = ({
   onGoToNextPage,
   page,
   title,
-  isPaused = true,
-  onTogglePlayback,
 }) => {
   const { colors } = useTheme();
-
   const { height } = Dimensions.get('window');
+  const { isPlaying, togglePlayback } = useAudioPlayer({
+    uri: page?.audioUrl,
+    onPlaybackEnd: onGoToNextPage,
+  });
 
   return (
     <View style={{ height }}>
@@ -68,7 +68,9 @@ const PageBook: FC<PageBookProps> = ({
           onGoToPrevPage={onGoToPrevPage}
           onGoToNextPage={onGoToNextPage}
         />
-        <PlaybackControls isPaused={isPaused} onTogglePlayback={onTogglePlayback} />
+        {page?.audioUrl && (
+          <PlaybackControls isPaused={!isPlaying} onTogglePlayback={togglePlayback} />
+        )}
       </View>
     </View>
   );
