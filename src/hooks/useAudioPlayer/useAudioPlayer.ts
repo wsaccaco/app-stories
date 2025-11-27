@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Audio } from 'expo-av';
+import { getCachedUri } from '../useAudioPreloader/useAudioPreloader';
 
 interface UseAudioPlayerProps {
   uri: string | undefined;
@@ -11,6 +12,8 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [didJustFinish, setDidJustFinish] = useState(false);
+  const autoPlayRef = useRef(autoPlay);
+  autoPlayRef.current = autoPlay;
 
   const handlePlaybackStatusUpdate = (status: any) => {
     if (status.isLoaded) {
@@ -21,13 +24,20 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
     }
   };
 
+  const finalUri = getCachedUri(uri) || uri;
+
   const loadSound = useCallback(async () => {
-    if (!uri) return;
+    if (!finalUri) return;
     setIsLoading(true);
     try {
-      const { sound } = await Audio.Sound.createAsync({ uri }, {}, handlePlaybackStatusUpdate);
+      console.log(`Loading sound from: ${finalUri}`);
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: finalUri },
+        {},
+        handlePlaybackStatusUpdate,
+      );
       setSound(sound);
-      if (autoPlay) {
+      if (autoPlayRef.current) {
         await sound.playAsync();
       }
     } catch (error) {
@@ -35,7 +45,7 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
     } finally {
       setIsLoading(false);
     }
-  }, [uri, autoPlay]);
+  }, [finalUri]);
 
   useEffect(() => {
     loadSound();

@@ -7,22 +7,27 @@ import { useCollection } from '../../hooks/useCollection/useCollection';
 import { Story } from '../../components/PageBook/story';
 import { fetchStoryService } from '../../services/story-service';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer/useAudioPlayer';
+import { useAudioPreloader } from '../../hooks/useAudioPreloader/useAudioPreloader';
 
 const { height: screenHeight } = Dimensions.get('window');
 
 const Reader = () => {
   const route = useRoute();
   const [currentPage, setCurrentPage] = useState(0);
+  const [autoPlayEnabled, setAutoPlayEnabled] = useState(true);
   const flatListRef = useRef<FlatList>(null);
   const { storyId, storyTitle } = route.params as { storyId: string; storyTitle: string };
 
   const story = useCollection<Story | null>(fetchStoryService, storyId);
   const totalPages = story.data?.pages.length || 0;
   const audioUri = story.data?.pages[currentPage]?.audioUrl;
+  const nextAudioUri = story.data?.pages[currentPage + 1]?.audioUrl;
+
+  useAudioPreloader(nextAudioUri);
 
   const { isPlaying, isLoading, didJustFinish, togglePlayback, stop } = useAudioPlayer({
     uri: audioUri,
-    autoPlay: currentPage !== 0,
+    autoPlay: autoPlayEnabled,
   });
 
   const scrollToPage = (index: number) => {
@@ -51,6 +56,21 @@ const Reader = () => {
     }
   }, [currentPage, stop]);
 
+  useEffect(() => {
+    if (didJustFinish) {
+      goToNextPage();
+    }
+  }, [didJustFinish, goToNextPage]);
+
+  const handleTogglePlayback = () => {
+    if (isPlaying) {
+      setAutoPlayEnabled(false);
+    } else {
+      setAutoPlayEnabled(true);
+    }
+    togglePlayback();
+  };
+
   const handleMomentumScrollEnd = (event: any) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const pageIndex = Math.round(offsetY / screenHeight);
@@ -77,7 +97,7 @@ const Reader = () => {
             isPlaying={isPlaying}
             isLoading={isLoading}
             didJustFinish={didJustFinish}
-            togglePlayback={togglePlayback}
+            togglePlayback={handleTogglePlayback}
           />
         )}
       />
