@@ -1,23 +1,29 @@
 import { useRoute } from '@react-navigation/native';
 import LayoutView from '../../components/LayoutView/LayoutView';
 import { Dimensions, FlatList, View } from 'react-native';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PageBook from '../../components/PageBook/PageBook';
 import { useCollection } from '../../hooks/useCollection/useCollection';
 import { Story } from '../../components/PageBook/story';
 import { fetchStoryService } from '../../services/story-service';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer/useAudioPlayer';
 
 const { height: screenHeight } = Dimensions.get('window');
 
 const Reader = () => {
   const route = useRoute();
-  const [currentParagraphIndex, setCurrentParagraphIndex] = useState(0);
+  const [currentPage, setCurrentPage] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const { storyId, storyTitle } = route.params as { storyId: string; storyTitle: string };
 
   const story = useCollection<Story | null>(fetchStoryService, storyId);
-  const data = new Array(40).fill(null);
-  const totalPages = data.length;
+  const totalPages = story.data?.pages.length || 0;
+  const audioUri = story.data?.pages[currentPage]?.audioUrl;
+
+  const { isPlaying, isLoading, didJustFinish, togglePlayback, stop } = useAudioPlayer({
+    uri: audioUri,
+    autoPlay: currentPage !== 0,
+  });
 
   const scrollToPage = (index: number) => {
     if (flatListRef.current) {
@@ -25,28 +31,30 @@ const Reader = () => {
         index,
         animated: true,
       });
-      setCurrentParagraphIndex(index);
+      setCurrentPage(index);
     }
   };
 
-  const goToNextPage = () => {
-    const nextIndex = currentParagraphIndex + 1;
+  const goToNextPage = useCallback(() => {
+    const nextIndex = currentPage + 1;
     if (nextIndex < totalPages) {
+      stop();
       scrollToPage(nextIndex);
     }
-  };
+  }, [currentPage, totalPages, stop]);
 
-  const goToPrevPage = () => {
-    const prevIndex = currentParagraphIndex - 1;
+  const goToPrevPage = useCallback(() => {
+    const prevIndex = currentPage - 1;
     if (prevIndex >= 0) {
+      stop();
       scrollToPage(prevIndex);
     }
-  };
+  }, [currentPage, stop]);
 
   const handleMomentumScrollEnd = (event: any) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     const pageIndex = Math.round(offsetY / screenHeight);
-    setCurrentParagraphIndex(pageIndex);
+    setCurrentPage(pageIndex);
   };
 
   return (
@@ -60,12 +68,16 @@ const Reader = () => {
         onMomentumScrollEnd={handleMomentumScrollEnd}
         renderItem={({ item, index }) => (
           <PageBook
-            currentPage={index + 1}
+            currentPage={index}
             page={item}
             title={storyTitle}
-            totalPages={story.data?.pages.length || 0}
+            totalPages={totalPages}
             onGoToNextPage={goToNextPage}
             onGoToPrevPage={goToPrevPage}
+            isPlaying={isPlaying}
+            isLoading={isLoading}
+            didJustFinish={didJustFinish}
+            togglePlayback={togglePlayback}
           />
         )}
       />

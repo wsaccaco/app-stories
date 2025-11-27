@@ -8,11 +8,14 @@ import PlaybackControls from '../PlaybackControl/PlaybackControl';
 import Pagination, { PaginationProps } from '../Pagination/Pagination';
 import { Page } from './story';
 import { Image } from 'expo-image';
-import { useAudioPlayer } from '../../hooks/useAudioPlayer/useAudioPlayer';
 
 interface PageBookProps extends PaginationProps {
   page: Page;
   title?: string;
+  isPlaying: boolean;
+  isLoading: boolean;
+  didJustFinish: boolean;
+  togglePlayback: () => void;
 }
 
 const PageBook: FC<PageBookProps> = ({
@@ -22,19 +25,19 @@ const PageBook: FC<PageBookProps> = ({
   onGoToNextPage,
   page,
   title,
+  isPlaying,
+  isLoading,
+  didJustFinish,
+  togglePlayback,
 }) => {
   const { colors } = useTheme();
   const { height } = Dimensions.get('window');
-  const { isPlaying, togglePlayback } = useAudioPlayer({
-    uri: page?.audioUrl,
-    onPlaybackEnd: onGoToNextPage,
-  });
 
   return (
     <View style={{ height }}>
       <View style={{ flex: 1, marginTop: 50 }}>
         <View>
-          {currentPage === 1 && (
+          {currentPage === 0 && (
             <Text style={[appTypography.h1, screenStyles.headerTitle, { color: colors.primary }]}>
               {title}
             </Text>
@@ -69,7 +72,12 @@ const PageBook: FC<PageBookProps> = ({
           onGoToNextPage={onGoToNextPage}
         />
         {page?.audioUrl && (
-          <PlaybackControls isPaused={!isPlaying} onTogglePlayback={togglePlayback} />
+          <PlaybackControls
+            isPaused={!isPlaying}
+            onTogglePlayback={togglePlayback}
+            didJustFinish={didJustFinish}
+            isLoading={isLoading}
+          />
         )}
       </View>
     </View>

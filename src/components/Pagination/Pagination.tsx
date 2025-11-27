@@ -19,7 +19,7 @@ export default function Pagination({
   onGoToNextPage,
 }: PaginationProps) {
   const { colors } = useTheme();
-  const initialPage = currentPage === 1;
+  const initialPage = currentPage === 0;
 
   return (
     <View style={[styles.wrap]}>
@@ -33,7 +33,7 @@ export default function Pagination({
 
       <View style={styles.container}>
         <Text style={[appTypography.body, styles.text, { color: colors.text }]}>
-          Página {currentPage} de {totalPages}
+          Página {currentPage + 1} de {totalPages}
         </Text>
       </View>
 

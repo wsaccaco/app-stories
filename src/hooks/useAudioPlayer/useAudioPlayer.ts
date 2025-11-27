@@ -3,21 +3,20 @@ import { Audio } from 'expo-av';
 
 interface UseAudioPlayerProps {
   uri: string | undefined;
-  onPlaybackEnd?: () => void;
+  autoPlay?: boolean;
 }
 
-export const useAudioPlayer = ({ uri, onPlaybackEnd }: UseAudioPlayerProps) => {
+export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) => {
   const [sound, setSound] = useState<Audio.Sound | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [didJustFinish, setDidJustFinish] = useState(false);
 
   const handlePlaybackStatusUpdate = (status: any) => {
     if (status.isLoaded) {
       setIsPlaying(status.isPlaying);
       if (status.didJustFinish) {
-        if (onPlaybackEnd) {
-          onPlaybackEnd();
-        }
+        setDidJustFinish(true);
       }
     }
   };
@@ -28,12 +27,15 @@ export const useAudioPlayer = ({ uri, onPlaybackEnd }: UseAudioPlayerProps) => {
     try {
       const { sound } = await Audio.Sound.createAsync({ uri }, {}, handlePlaybackStatusUpdate);
       setSound(sound);
+      if (autoPlay) {
+        await sound.playAsync();
+      }
     } catch (error) {
       console.error('Error loading sound:', error);
     } finally {
       setIsLoading(false);
     }
-  }, [uri]);
+  }, [uri, autoPlay]);
 
   useEffect(() => {
     loadSound();
@@ -44,13 +46,26 @@ export const useAudioPlayer = ({ uri, onPlaybackEnd }: UseAudioPlayerProps) => {
 
   const play = async () => {
     if (sound) {
-      await sound.playAsync();
+      if (didJustFinish) {
+        setDidJustFinish(false);
+        await sound.replayAsync();
+      } else {
+        await sound.playAsync();
+      }
     }
   };
 
   const pause = async () => {
     if (sound) {
       await sound.pauseAsync();
+    }
+  };
+
+  const stop = async () => {
+    if (sound) {
+      await sound.stopAsync();
+      setIsPlaying(false);
+      setDidJustFinish(false);
     }
   };
 
@@ -66,5 +81,7 @@ export const useAudioPlayer = ({ uri, onPlaybackEnd }: UseAudioPlayerProps) => {
     isPlaying,
     isLoading,
     togglePlayback,
+    didJustFinish,
+    stop,
   };
 };
