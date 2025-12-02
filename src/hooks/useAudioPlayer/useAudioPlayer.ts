@@ -24,12 +24,12 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
     }
   };
 
-  const finalUri = getCachedUri(uri) || uri;
-
   const loadSound = useCallback(async () => {
-    if (!finalUri) return;
+    if (!uri) return;
     setIsLoading(true);
     try {
+      const cachedUri = await getCachedUri(uri);
+      const finalUri = cachedUri || uri;
       console.log(`Loading sound from: ${finalUri}`);
       const { sound } = await Audio.Sound.createAsync(
         { uri: finalUri },
@@ -45,7 +45,7 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
     } finally {
       setIsLoading(false);
     }
-  }, [finalUri]);
+  }, [uri]);
 
   useEffect(() => {
     loadSound();

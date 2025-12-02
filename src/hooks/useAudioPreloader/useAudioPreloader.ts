@@ -1,38 +1,58 @@
 import { useEffect } from 'react';
 import { File, Paths } from 'expo-file-system/next';
-
-const audioCache = new Map<string, string>();
+import * as Crypto from 'expo-crypto';
 
 const getFileExtension = (url: string) => {
   return url.split('.').pop()?.split('?')[0] || 'mp3';
 };
 
-export const useAudioPreloader = (url?: string) => {
+export const useAudioPreloader = (url?: string | (string | undefined)[]) => {
   useEffect(() => {
     const preload = async (uri: string) => {
-      if (!uri || audioCache.has(uri) || !Paths.cache) {
+      if (!uri || !Paths.cache) {
         return;
       }
+
       try {
         const fileExtension = getFileExtension(uri);
-        const localPath = `${Paths.cache.uri}/audio_${Date.now()}.${fileExtension}`;
+        const hash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, uri);
+        const localPath = `${Paths.cache.uri}/audio_${hash}.${fileExtension}`;
         const file = new File(localPath);
+
+        if (file.exists) {
+          return;
+        }
+
         await File.downloadFileAsync(uri, file);
-        audioCache.set(uri, file.uri);
       } catch (e) {
         console.error("Couldn't preload audio", e);
       }
     };
 
     if (url) {
-      preload(url);
+      const urls = Array.isArray(url) ? url : [url];
+      urls.forEach((u) => {
+        if (u) preload(u);
+      });
     }
-  }, [url]);
+  }, [JSON.stringify(url)]);
 };
 
-export const getCachedUri = (remoteUri: string | undefined): string | undefined => {
-  if (!remoteUri) {
+export const getCachedUri = async (remoteUri: string | undefined): Promise<string | undefined> => {
+  if (!remoteUri || !Paths.cache) {
     return undefined;
   }
-  return audioCache.get(remoteUri);
+  try {
+    const fileExtension = getFileExtension(remoteUri);
+    const hash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, remoteUri);
+    const localPath = `${Paths.cache.uri}/audio_${hash}.${fileExtension}`;
+    const file = new File(localPath);
+
+    if (file.exists) {
+      return file.uri;
+    }
+  } catch (e) {
+    console.error('Error getting cached URI:', e);
+  }
+  return undefined;
 };

@@ -22,8 +22,9 @@ const Reader = () => {
   const totalPages = story.data?.pages.length || 0;
   const audioUri = story.data?.pages[currentPage]?.audioUrl;
   const nextAudioUri = story.data?.pages[currentPage + 1]?.audioUrl;
+  const firstAudioUri = story.data?.pages[0]?.audioUrl;
 
-  useAudioPreloader(nextAudioUri);
+  useAudioPreloader([nextAudioUri, firstAudioUri]);
 
   const { isPlaying, isLoading, didJustFinish, togglePlayback, stop } = useAudioPlayer({
     uri: audioUri,
