@@ -10,7 +10,6 @@ const bookCardStyles = StyleSheet.create({
     width: '100%',
     aspectRatio: 0.66,
     borderRadius: 8,
-    marginBottom: 10,
     overflow: 'hidden', // Asegura que los bordes redondeados funcionen bien
     // Pega aquí los estilos de Sombra (shadows/elevation)
     ...Platform.select({
@@ -31,11 +30,18 @@ const bookCardStyles = StyleSheet.create({
     resizeMode: 'cover',
     borderRadius: 8,
   },
+  titleContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 8,
+  },
   storyTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
-    paddingHorizontal: 5,
+    color: '#FFFFFF',
   },
 });
 

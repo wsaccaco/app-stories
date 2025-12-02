@@ -56,12 +56,6 @@ const Reader = () => {
     }
   }, [currentPage, stop]);
 
-  useEffect(() => {
-    if (didJustFinish) {
-      goToNextPage();
-    }
-  }, [didJustFinish, goToNextPage]);
-
   const handleTogglePlayback = () => {
     if (isPlaying) {
       setAutoPlayEnabled(false);

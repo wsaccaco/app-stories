@@ -10,6 +10,7 @@ import LayoutView from '../../components/LayoutView/LayoutView';
 import { fetchListStoriesServices } from '../../services/list-stories-service';
 import { useCollection } from '../../hooks/useCollection/useCollection';
 import { Cover } from '../../components/BookCard/cover';
+import SkeletonBookCard from '../../components/Skeleton/SkeletonBookCard';
 
 export default function Library() {
   const fetchListStories = useCollection<Cover[]>(fetchListStoriesServices);
@@ -35,9 +36,15 @@ export default function Library() {
         </Text>
 
         <FlatList
-          data={fetchListStories?.data}
-          renderItem={({ item }) => <BookCard story={item} onPress={handlePress(item)} />}
-          keyExtractor={(item) => item.id}
+          data={fetchListStories.isLoading ? Array(6).fill(null) : fetchListStories?.data}
+          renderItem={({ item }) => (
+            <SkeletonBookCard isLoading={fetchListStories.isLoading}>
+              {item ? (
+                <BookCard story={item} onPress={handlePress(item)} />
+              ) : null}
+            </SkeletonBookCard>
+          )}
+          keyExtractor={(item, index) => item?.id ?? index.toString()}
           numColumns={2}
           contentContainerStyle={libraryStyle.listPadding}
           showsVerticalScrollIndicator={false}
