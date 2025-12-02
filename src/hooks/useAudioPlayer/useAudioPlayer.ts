@@ -15,6 +15,8 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
   const autoPlayRef = useRef(autoPlay);
   autoPlayRef.current = autoPlay;
 
+  const soundRef = useRef<Audio.Sound | null>(null);
+
   const handlePlaybackStatusUpdate = (status: any) => {
     if (status.isLoaded) {
       setIsPlaying(status.isPlaying);
@@ -24,35 +26,55 @@ export const useAudioPlayer = ({ uri, autoPlay = false }: UseAudioPlayerProps) =
     }
   };
 
-  const loadSound = useCallback(async () => {
-    if (!uri) return;
-    setIsLoading(true);
-    try {
-      const cachedUri = await getCachedUri(uri);
-      const finalUri = cachedUri || uri;
-      console.log(`Loading sound from: ${finalUri}`);
-      const { sound } = await Audio.Sound.createAsync(
-        { uri: finalUri },
-        {},
-        handlePlaybackStatusUpdate,
-      );
-      setSound(sound);
-      if (autoPlayRef.current) {
-        await sound.playAsync();
-      }
-    } catch (error) {
-      console.error('Error loading sound:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [uri]);
-
   useEffect(() => {
-    loadSound();
-    return () => {
-      sound?.unloadAsync();
+    let isMounted = true;
+
+    const load = async () => {
+      if (!uri) return;
+      setIsLoading(true);
+      try {
+        const cachedUri = await getCachedUri(uri);
+        const finalUri = cachedUri || uri;
+
+        if (!isMounted) return;
+
+        const { sound: newSound } = await Audio.Sound.createAsync(
+          { uri: finalUri },
+          {},
+          handlePlaybackStatusUpdate
+        );
+
+        if (!isMounted) {
+          await newSound.unloadAsync();
+          return;
+        }
+
+        soundRef.current = newSound;
+        setSound(newSound);
+
+        if (autoPlayRef.current) {
+          await newSound.playAsync();
+        }
+      } catch (error) {
+        console.error('Error loading sound:', error);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
     };
-  }, [loadSound]);
+
+    load();
+
+    return () => {
+      isMounted = false;
+      if (soundRef.current) {
+        soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+      setSound(null);
+    };
+  }, [uri]);
 
   const play = async () => {
     if (sound) {

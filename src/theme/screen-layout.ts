@@ -7,7 +7,7 @@ const screenStyles = StyleSheet.create({
   },
   headerTitle: {
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 10,
   },
 });
 

@@ -87,6 +87,6 @@ export const appTypography: AppTypography = {
 
 export const appLayout = {
   paddingHeader: {
-    paddingTop: 50,
+    paddingTop: 40,
   },
 };

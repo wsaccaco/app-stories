@@ -49,7 +49,7 @@ export default function Library() {
           contentContainerStyle={libraryStyle.listPadding}
           showsVerticalScrollIndicator={false}
           removeClippedSubviews={true}
-        />
+          aria-busy />
       </View>
     </LayoutView>
   );
